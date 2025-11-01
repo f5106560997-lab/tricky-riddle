@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Tricky Riddle — Play</title>
+<style>
+  :root{
+    --bg1:#ffecd2;
+    --bg2:#fcb69f;
+    --card:#ffffff;
+    --accent:#ff6b6b;
+    --accent2:#ffd166;
+    --text-dark:#0b2545;
+    --muted:#5b6b7a;
+    --success:#39c57a;
+    --danger:#ff6b6b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:Inter, "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial}
+  html,body{height:100%}
+  body{
+    background: linear-gradient(135deg,var(--bg1),var(--bg2));
+    display:flex;align-items:center;justify-content:center;padding:20px;color:var(--text-dark);
+  }
+
+  /* App container */
+  .app{
+    width:100%;
+    max-width:980px;
+    min-height:640px;
+    border-radius:20px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.95), rgba(255,255,255,0.92));
+    box-shadow: 0 30px 80px rgba(19,38,70,0.18), 0 6px 20px rgba(255, 255, 255, 0.6) inset;
+    overflow:hidden;
+    display:flex;flex-direction:column;
+  }
+
+  /* Header */
+  header{
+    padding:22px 28px;
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    background: linear-gradient(90deg, rgba(255,255,255,0.6), rgba(255,255,255,0.25));
+    border-bottom: 1px solid rgba(16,24,40,0.04);
+  }
+  .brand{
+    display:flex;align-items:center;gap:14px;
+  }
+  .logo{
+    width:64px;height:64px;border-radius:14px;background:linear-gradient(135deg,#fff,#ffe7d6);
+    display:flex;align-items:center;justify-content:center;font-weight:900;color:var(--accent2);font-size:26px;box-shadow:0 6px 18px rgba(0,0,0,0.06);
+  }
+  .title{
+    font-size:1.4rem;font-weight:800;color:var(--text-dark);
+    line-height:1;
+  }
+  .subtitle{font-size:0.9rem;color:var(--muted);margin-top:2px}
+
+  /* Main area */
+  main{flex:1;display:flex;align-items:center;justify-content:center;padding:28px}
+
+  /* Start page */
+  .start-page{width:100%;max-width:880px;text-align:center}
+  .card{
+    background: linear-gradient(180deg, #ffffff, #fffefc);
+    border-radius:18px;padding:28px;box-shadow: 0 18px 50px rgba(8,20,40,0.06);
+    border: 1px solid rgba(16,24,40,0.03);
+  }
+  .start-h1{font-size:2.6rem;color:var(--text-dark);margin-bottom:8px}
+  .start-p{color:var(--muted);margin-bottom:18px}
+  .controls{display:flex;gap:12px;align-items:center;justify-content:center;margin-bottom:18px;flex-wrap:wrap}
+  select{padding:12px 14px;border-radius:12px;border:none;background:linear-gradient(180deg,#fff,#fff);box-shadow:inset 0 -3px 8px rgba(0,0,0,0.03);font-weight:700;color:var(--text-dark)}
+  .big-btn{
+    padding:14px 28px;border-radius:12px;border:none;background:linear-gradient(90deg,#ff8a00,#ff6b6b);
+    color:white;font-weight:800;font-size:1rem;cursor:pointer;box-shadow:0 12px 30px rgba(255,107,107,0.18);
+    transition:transform .18s ease;
+  }
+  .big-btn:hover{transform:translateY(-6px)}
+
+  /* Fullscreen question view (centered card) */
+  .question-screen{
+    width:100%;
+    height:100%;
+    display:flex;align-items:center;justify-content:center;
+    position:relative;
+  }
+
+  .qcard{
+    width:100%;
+    max-width:900px;
+    background:linear-gradient(180deg,#ffffff,#fff7f2);
+    border-radius:18px;padding:28px;
+    box-shadow:0 30px 70px rgba(17,24,39,0.08);
+    transform-origin:center;
+    transition:transform .35s ease, box-shadow .35s;
+    display:flex;flex-direction:column;align-items:stretch;gap:18px;
+  }
+  .qrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .q-title{font-size:1rem;color:var(--muted);font-weight:700}
+  .progress{font-weight:800;color:var(--text-dark)}
+  .score{font-weight:700;color:#ff7b7b}
+
+  .qbox{background:linear-gradient(90deg,#fff,#fffbf8);border-radius:12px;padding:28px;text-align:center;min-height:170px;display:flex;align-items:center;justify-content:center}
+  .qtext{font-size:1.6rem;font-weight:800;color:var(--text-dark);line-height:1.25}
+
+  .options{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+  .opt{
+    background:linear-gradient(180deg,#ffffff,#fff0f0);
+    border-radius:12px;padding:14px 16px;cursor:pointer;border:2px solid transparent;
+    font-weight:800;color:var(--text-dark);display:flex;gap:12px;align-items:center;transition:transform .12s ease,box-shadow .12s;
+    box-shadow: 0 6px 18px rgba(17,24,39,0.04);
+  }
+  .opt .label{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:900;background:linear-gradient(180deg,#ffefef,#fff);color:var(--accent);}
+  .opt:hover{transform:translateY(-6px);box-shadow:0 18px 35px rgba(255,107,107,0.06)}
+  .opt.disabled{opacity:0.65;cursor:default;transform:none;box-shadow:none}
+
+  .opt.correct{background:linear-gradient(90deg,#e6fff0,#d7ffea);border-color:rgba(57,197,122,0.18)}
+  .opt.incorrect{background:linear-gradient(90deg,#fff0f0,#ffecec);border-color:rgba(255,107,107,0.12)}
+
+  .actions{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:8px;flex-wrap:wrap}
+  .left-actions{display:flex;gap:8px;align-items:center}
+  .next-btn{padding:10px 16px;border-radius:10px;border:none;background:linear-gradient(90deg,#7be495,#34c759);color:white;font-weight:800;cursor:pointer;box-shadow:0 12px 30px rgba(52,199,89,0.12)}
+  .next-btn:disabled{opacity:0.5;cursor:default;transform:none}
+  .back-btn{padding:10px 14px;border-radius:10px;border:1px solid rgba(16,24,40,0.06);background:#fff;font-weight:800;cursor:pointer}
+  .small-muted{color:var(--muted);font-weight:700}
+
+  /* final view */
+  .final-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px}
+  .score-big{font-size:3.2rem;font-weight:900;color:var(--accent)}
+  .final-text{font-size:1.05rem;color:var(--text-dark)}
+  .final-actions{display:flex;gap:12px;flex-wrap:wrap}
+  .btn-ghost{padding:12px 18px;border-radius:12px;border:1px solid rgba(16,24,40,0.06);background:#fff;font-weight:800;cursor:pointer}
+
+  /* responsive */
+  @media (max-width:860px){
+    .qtext{font-size:1.25rem}
+    .options{grid-template-columns:1fr}
+    .logo{width:56px;height:56px}
+    .start-h1{font-size:2rem}
+  }
+</style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="logo">TR</div>
+        <div>
+          <div class="title">Tricky Riddle</div>
+          <div class="subtitle">Bright | Fun | One question at a time</div>
+        </div>
+      </div>
+      <div class="header-info small-muted">No timer • 4 choices per question</div>
+    </header>
+
+    <main>
+      <!-- START PAGE -->
+      <section id="startPage" class="start-page" aria-live="polite">
+        <div class="card" role="region" aria-label="Start">
+          <div style="display:flex;align-items:center;justify-content:center;flex-direction:column">
+            <h1 class="start-h1">🧩 Tricky Riddle</h1>
+            <p class="start-p">Choose a level and press Start. Each question fills the screen — choose one answer and proceed. Have fun!</p>
+          </div>
+
+          <div style="display:flex;justify-content:center;margin-top:20px">
+            <div class="controls">
+              <label for="level" style="font-weight:800;color:var(--text-dark);margin-right:6px">Level</label>
+              <select id="level">
+                <option value="easy">Easy — 30 riddles</option>
+                <option value="medium">Medium — 30 riddles</option>
+                <option value="hard">Hard — 30 riddles</option>
+              </select>
+              <button class="big-btn" id="startBtn">Start Game</button>
+            </div>
+          </div>
+
+          <div style="margin-top:18px;text-align:center;color:var(--muted)">Tip: Answers are multiple-choice now — just click an option to answer.</div>
+        </div>
+      </section>
+
+      <!-- QUESTION PAGE -->
+      <section id="questionPage" class="question-screen" style="display:none" aria-live="polite">
+        <div class="qcard" role="main" aria-label="Riddle question">
+          <div class="qrow">
+            <div>
+              <div class="q-title">Question</div>
+              <div class="progress" id="progressText">Riddle 1 / 30</div>
+            </div>
+            <div style="text-align:right">
+              <div class="q-title">Score</div>
+              <div class="score" id="scoreText">0</div>
+            </div>
+          </div>
+
+          <div class="qbox">
+            <div class="qtext" id="riddleText">Loading question...</div>
+          </div>
+
+          <div class="options" id="optionsList" role="list">
+            <!-- dynamic options -->
+          </div>
+
+          <div class="actions">
+            <div class="left-actions">
+              <button id="prevBtn" class="back-btn">◀ Previous</button>
+            </div>
+            <div class="small-muted">Choose one answer — feedback appears instantly</div>
+            <div>
+              <button id="nextBtn" class="next-btn" disabled>Next ▶</button>
+            </div>
+          </div>
+
+          <div style="margin-top:8px;text-align:center;color:var(--muted)" id="feedbackText" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- FINAL PAGE -->
+      <section id="finalPage" style="display:none;width:100%;max-width:760px" aria-live="polite">
+        <div class="card final-screen" role="region" aria-label="Final score">
+          <div class="score-big" id="finalScore">0 / 30</div>
+          <div class="final-text" id="finalMessage">Well done! You completed the quiz.</div>
+          <div class="final-actions">
+            <button id="retryBtn" class="big-btn">Restart Same Level</button>
+            <button id="homeBtn" class="btn-ghost">Back to Home</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+<script>
+/* ============================
+ Riddle data: 30 each (easy/medium/hard)
+ Each riddle has q (question) and alt array (first element is canonical answer) and hint (kept for later).
+ We'll use alt[0] as the correct answer value for multiple-choice.
+============================ */
+
+const easy = [
+  {q:"What has to be broken before you can use it?", alt:["egg","an egg"], hint:"Common breakfast food."},
+  {q:"I’m tall when I’m young, and short when I’m old. What am I?", alt:["candle","a candle"], hint:"It melts when lit."},
+  {q:"What month has 28 days?", alt:["all","every month","all months"], hint:"Think of the calendar."},
+  {q:"What is full of holes but still holds water?", alt:["sponge","a sponge"], hint:"Found in bathrooms."},
+  {q:"What question can you never answer yes to?", alt:["are you asleep","are you dead"], hint:"Impossible to truthfully answer yes."},
+  {q:"What is always in front of you but can’t be seen?", alt:["future","the future"], hint:"Time-related."},
+  {q:"What can you break even if you never touch it?", alt:["promise","a promise"], hint:"A word you give."},
+  {q:"What goes up but never comes down?", alt:["age","your age"], hint:"Everyone has one."},
+  {q:"What gets wet while drying?", alt:["towel","a towel"], hint:"Used after a shower."},
+  {q:"A man in the rain doesn’t get wet. Why?", alt:["bald","he was bald"], hint:"About the head."},
+  {q:"What has hands but cannot clap?", alt:["clock","a clock"], hint:"Shows the time."},
+  {q:"Where does Friday come before Thursday?", alt:["dictionary"], hint:"Think alphabetically."},
+  {q:"What can travel the world while staying in a corner?", alt:["stamp","a stamp"], hint:"On an envelope."},
+  {q:"What has many keys but cannot open locks?", alt:["piano","keyboard"], hint:"Musical instrument."},
+  {q:"What has one eye but cannot see?", alt:["needle","a needle"], hint:"Used for sewing."},
+  {q:"What gets bigger when more is taken away?", alt:["hole","a hole"], hint:"Digging makes it larger."},
+  {q:"What runs but never walks?", alt:["water","river","time"], hint:"Common riddle answer often: water."},
+  {q:"What belongs to you but is used more by others?", alt:["name","your name"], hint:"People call you by it."},
+  {q:"What coat can only be put on when wet?", alt:["paint","a coat of paint"], hint:"Used on walls."},
+  {q:"What has legs but doesn’t walk?", alt:["table","a table","chair"], hint:"Furniture."},
+  {q:"What comes down but never goes up?", alt:["rain","rainfall"], hint:"Weather event."},
+  {q:"What begins and ends with T and has T inside?", alt:["teapot","a teapot"], hint:"Used to brew tea."},
+  {q:"What has ears but cannot hear?", alt:["corn","a corn"], hint:"Farm produce."},
+  {q:"What can you keep after giving it to someone?", alt:["word","your word"], hint:"A promise-like concept."},
+  {q:"What has a neck but no head?", alt:["bottle","a bottle"], hint:"Holds liquids."},
+  {q:"What has a face and two hands but no arms?", alt:["clock","a clock"], hint:"Time device."},
+  {q:"What is black when clean and white when dirty?", alt:["chalkboard","blackboard","chalk board"], hint:"School item."},
+  {q:"What has words but never speaks?", alt:["book","a book"], hint:"Found in libraries."},
+  {q:"What has teeth but doesn’t bite?", alt:["comb","a comb"], hint:"Used on hair."},
+  {q:"What has a thumb and four fingers but is not alive?", alt:["glove","a glove"], hint:"You wear it on your hand."}
+];
+
+const medium = [
+  {q:"The more you take, the more you leave behind. What am I?", alt:["footsteps","steps"], hint:"Walking leaves traces."},
+  {q:"What can fill a room but takes up no space?", alt:["light","sunlight"], hint:"Comes from bulbs or sun."},
+  {q:"I’m light as a feather but cannot be held for long. What am I?", alt:["breath","your breath"], hint:"You need it to live."},
+  {q:"What has cities but no houses, forests but no trees, and water but no fish?", alt:["map","a map"], hint:"Paper or digital guide."},
+  {q:"What gets sharper the more you use it?", alt:["brain","mind","your brain"], hint:"Use it to think."},
+  {q:"What comes once in a minute, twice in a moment, but never in a thousand years?", alt:["m","letter m","the letter m"], hint:"Look at letters."},
+  {q:"What has 13 hearts but no other organs?", alt:["deck of cards","cards","a deck of cards"], hint:"Used for games."},
+  {q:"What can’t talk but will reply when spoken to?", alt:["echo"], hint:"You hear it in canyons."},
+  {q:"The more you take from me, the bigger I get. What am I?", alt:["hole","a hole"], hint:"Digging makes it larger."},
+  {q:"What has four fingers and a thumb but is not alive?", alt:["glove","a glove"], hint:"Handwear."},
+  {q:"What gets broken without being held?", alt:["promise","a promise"], hint:"Trust-related."},
+  {q:"What has many teeth but cannot bite?", alt:["comb","a comb"], hint:"Hair tool."},
+  {q:"What can run but never walks, has a mouth but never talks?", alt:["river","a river","water"], hint:"Geographical feature."},
+  {q:"What can fly without wings?", alt:["time","your time"], hint:"Everyone loses it."},
+  {q:"What can run but has no legs?", alt:["water","river"], hint:"Liquid motion."},
+  {q:"What has one head, one foot, and four legs?", alt:["bed","a bed"], hint:"Bedroom furniture."},
+  {q:"What has four legs in the morning, two at noon, and three in the evening?", alt:["man","human","a human"], hint:"A classic riddle about life stages."},
+  {q:"The more you share me, the less I become. What am I?", alt:["secret","a secret"], hint:"Keep it to yourself."},
+  {q:"What goes through cities and fields but never moves?", alt:["road","a road"], hint:"People and vehicles travel on it."},
+  {q:"What is always coming but never arrives?", alt:["tomorrow"], hint:"Tomorrow never arrives today."},
+  {q:"What begins with an E but only has one letter?", alt:["envelope","an envelope"], hint:"Used to mail letters."},
+  {q:"What has many rings but no fingers?", alt:["tree","tree trunk","rings of a tree"], hint:"Count its rings to know age."},
+  {q:"What gets whiter the dirtier it gets?", alt:["chalkboard","blackboard","chalk board"], hint:"Used with chalk."},
+  {q:"What invention lets you see through walls?", alt:["window","a window"], hint:"Glass panel."},
+  {q:"What has no beginning, end, or middle?", alt:["circle","a circle"], hint:"Geometric shape."},
+  {q:"What is made of water but dies in water?", alt:["ice","an ice cube"], hint:"Solid water."},
+  {q:"What cannot be put in a saucepan?", alt:["its lid","lid","the lid"], hint:"Tricky kitchen riddle."},
+  {q:"What has no bones but still can stand?", alt:["jelly","jello"], hint:"Wobbly dessert."},
+  {q:"What can be cracked, made, told, and played?", alt:["joke","a joke"], hint:"Something that makes people laugh."},
+  {q:"What has a single eye but cannot see?", alt:["needle","a needle"], hint:"Sewing tool."}
+];
+
+const hard = [
+  {q:"I speak without a mouth and hear without ears. I have no body, but I come alive with wind. What am I?", alt:["echo","an echo"], hint:"You hear it bounce back."},
+  {q:"The more you take away from me, the bigger I get. What am I?", alt:["hole","a hole"], hint:"You dig it."},
+  {q:"I have cities, but no houses. I have mountains, but no trees. I have water, but no fish. What am I?", alt:["map","a map"], hint:"Representation of land."},
+  {q:"I’m always in front of you but can’t be seen. What am I?", alt:["future","the future"], hint:"Time ahead."},
+  {q:"The person who makes it, sells it. The person who buys it never uses it. The person who uses it never knows they're using it. What is it?", alt:["coffin","a coffin"], hint:"Used at the end of life."},
+  {q:"I have keys but no locks. I have space but no rooms. You can enter but can’t go outside. What am I?", alt:["keyboard","a keyboard"], hint:"Computer accessory."},
+  {q:"What disappears as soon as you say its name?", alt:["silence","the silence"], hint:"Opposite of sound."},
+  {q:"The more of me you take, the more you leave behind. What am I?", alt:["footsteps","steps"], hint:"Walking trail."},
+  {q:"I’m not alive, but I grow. I don’t have lungs, but I need air. I don’t have a mouth, but water kills me. What am I?", alt:["fire","a fire"], hint:"Consumes fuel and oxygen."},
+  {q:"The more you share me, the less I become. What am I?", alt:["secret","a secret"], hint:"Telling it reduces its value."},
+  {q:"I’m light as a feather, yet the strongest man can’t hold me for much longer than a minute. What am I?", alt:["breath","your breath"], hint:"You exhale it."},
+  {q:"What can you keep after giving it to someone?", alt:["word","your word"], hint:"Honor-related."},
+  {q:"What gets sharper the more you use it?", alt:["brain","mind"], hint:"Exercise it mentally."},
+  {q:"What has a head, a tail, is brown, and has no legs?", alt:["penny","a penny","coin"], hint:"Money on the ground."},
+  {q:"I have branches, but no fruit, trunk or leaves. What am I?", alt:["bank","a bank"], hint:"Financial institution."},
+  {q:"I’m always running, yet I never move. What am I?", alt:["time","the time"], hint:"It passes for all."},
+  {q:"The more you take from me, the more I grow. What am I?", alt:["hole","a hole"], hint:"In digging, removing makes it larger."},
+  {q:"What has roots nobody sees, is taller than trees, up it goes, yet it never grows?", alt:["mountain","a mountain"], hint:"Large natural elevation."},
+  {q:"I have an endless supply of letters but start out empty. What am I?", alt:["mailbox","a mailbox"], hint:"Used for receiving letters."},
+  {q:"The poor have me; the rich need me. If you eat me, you'll die. What am I?", alt:["nothing","nothingness","nothing at all"], hint:"Absence."},
+  {q:"Forward I am heavy, backward I am not. What am I?", alt:["ton","not"], hint:"Wordplay/ palindrome-like."},
+  {q:"What has many eyes but cannot see?", alt:["potato","a potato"], hint:"Often in a sack."},
+  {q:"I’m often running yet have no legs. You need me, but I don’t need you. What am I?", alt:["water","a river","water supply"], hint:"Essential for life."},
+  {q:"What can travel the world while staying in a corner?", alt:["stamp","a stamp"], hint:"Postal item."},
+  {q:"I have teeth but cannot eat. What am I?", alt:["comb","a comb"], hint:"Grooming tool."},
+  {q:"I can fly without wings. I can cry without eyes. Wherever I go, darkness follows me. What am I?", alt:["cloud","a cloud"], hint:"Weather formation."},
+  {q:"What has many keys but can’t open a single lock?", alt:["piano","a piano"], hint:"Musical instrument."},
+  {q:"What room do ghosts avoid?", alt:["living room","the living room"], hint:"Play on words."},
+  {q:"I can be cracked, made, told and played. What am I?", alt:["joke","a joke"], hint:"Comedic item."},
+  {q:"The more you take, the more you leave behind. What am I?", alt:["memories","footsteps"], hint:"Could be footsteps or memories depending on interpretation."}
+];
+
+/* ============================
+ Game state and helpers
+============================ */
+let pool = [];       // current level array (30 items)
+let idx = 0;         // current index (0..n-1)
+let score = 0;
+let chosen = null;   // chosen option index on current question
+let currentLevel = 'easy';
+
+// Elements
+const startPage = document.getElementById('startPage');
+const questionPage = document.getElementById('questionPage');
+const finalPage = document.getElementById('finalPage');
+const startBtn = document.getElementById('startBtn');
+const levelSelect = document.getElementById('level');
+const riddleText = document.getElementById('riddleText');
+const optionsList = document.getElementById('optionsList');
+const progressText = document.getElementById('progressText');
+const scoreText = document.getElementById('scoreText');
+const nextBtn = document.getElementById('nextBtn');
+const prevBtn = document.getElementById('prevBtn');
+const feedbackText = document.getElementById('feedbackText');
+const finalScore = document.getElementById('finalScore');
+const finalMessage = document.getElementById('finalMessage');
+const retryBtn = document.getElementById('retryBtn');
+const homeBtn = document.getElementById('homeBtn');
+
+/* utility: deep copy array */
+function copyArr(a){ return JSON.parse(JSON.stringify(a)); }
+
+/* flatten answer pool for distractors */
+function buildAnswerPool(){
+  const all = [...easy, ...medium, ...hard].map(r=> normalize(r.alt[0]) );
+  // unique
+  return Array.from(new Set(all));
+}
+
+/* normalization */
+function normalize(s){
+  if(!s && s !== 0) return '';
+  return s.toString().normalize('NFD').replace(/[\u0300-\u036f]/g,"")
+       .toLowerCase().trim().replace(/[^\w\s]/g,'');
+}
+
+/* shuffle */
+function shuffle(arr){
+  for(let i=arr.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]]=[arr[j],arr[i]];
+  }
+  return arr;
+}
+
+/* prepare level */
+function prepare(level){
+  currentLevel = level;
+  if(level==='easy') pool = copyArr(easy);
+  else if(level==='medium') pool = copyArr(medium);
+  else pool = copyArr(hard);
+
+  // ensure 30 length
+  if(pool.length > 30) pool = pool.slice(0,30);
+  while(pool.length < 30){
+    pool.push(copyArr(pool[pool.length % (pool.length || 1)]));
+  }
+
+  idx = 0; score = 0; chosen = null;
+  scoreText.textContent = score;
+  shuffle(pool);
+}
+
+/* generate options: take correct answer plus 3 random distinct distractors
+   from global answer pool (excluding correct)
+*/
+const globalAnswers = buildAnswerPool();
+
+function makeOptionsFor(riddle){
+  const correct = riddle.alt[0];
+  const normCorrect = normalize(correct);
+
+  // gather distractors by sampling globalAnswers excluding correct
+  const poolVals = globalAnswers.filter(a => a !== normCorrect);
+  shuffle(poolVals);
+  const chosenDistractors = poolVals.slice(0,3).map(a => a);
+
+  const opts = [correct, ...chosenDistractors];
+  // there may be normalized duplicates—ensure uniqueness by replacing if needed
+  const seen = new Set();
+  const final = [];
+  for(let i=0;i<opts.length;i++){
+    let val = opts[i];
+    let nval = normalize(val);
+    if(seen.has(nval)){
+      // find alternative
+      const alt = poolVals.find(x=> !seen.has(x) && x!==nval);
+      if(alt) { val = alt; nval = alt; }
+    }
+    final.push(val);
+    seen.add(nval);
+  }
+
+  // finalize: if still less than 4 unique, pad with generic words
+  while(final.length < 4){
+    final.push('nothing');
+  }
+
+  return shuffle(final.slice());
+}
+
+/* render current question fullscreen-like */
+function render(){
+  chosen = null;
+  nextBtn.disabled = true;
+  feedbackText.textContent = '';
+
+  if(idx < 0) idx = 0;
+  if(idx >= pool.length){
+    showFinal();
+    return;
+  }
+
+  const r = pool[idx];
+  riddleText.textContent = r.q;
+  progressText.textContent = `Riddle ${idx+1} / ${pool.length}`;
+  scoreText.textContent = score;
+
+  // make options
+  const options = makeOptionsFor(r);
+  optionsList.innerHTML = '';
+  options.forEach((optText, i) => {
+    const item = document.createElement('div');
+    item.className = 'opt';
+    item.setAttribute('role','button');
+    item.setAttribute('tabindex', '0');
+    item.dataset.index = i;
+    item.dataset.value = optText;
+
+    const label = document.createElement('div');
+    label.className = 'label';
+    label.textContent = String.fromCharCode(65 + i); // A,B,C,D
+
+    const txt = document.createElement('div');
+    txt.textContent = optText;
+    txt.style.fontWeight = 800;
+
+    item.appendChild(label);
+    item.appendChild(txt);
+
+    // click handler
+    item.addEventListener('click', ()=> chooseOption(i, optText, item, r));
+    item.addEventListener('keydown', (e)=>{ if(e.key === 'Enter' || e.key === ' ') chooseOption(i, optText, item, r); });
+
+    optionsList.appendChild(item);
+  });
+
+  // disable previous if first
+  prevBtn.disabled = (idx === 0);
+}
+
+/* choose option */
+function chooseOption(i, optText, elem, riddle){
+  if(chosen !== null) return; // already chosen this question
+  chosen = i;
+
+  // disable all options' pointer
+  const all = Array.from(optionsList.children);
+  all.forEach(c => c.classList.add('disabled'));
+
+  // check correctness (normalize)
+  const chosenNorm = normalize(optText);
+  const correctNorm = normalize(riddle.alt[0]);
+  if(chosenNorm === correctNorm){
+    // correct
+    elem.classList.add('correct');
+    feedbackText.textContent = '✅ Correct!';
+    score++;
+    scoreText.textContent = score;
+  } else {
+    elem.classList.add('incorrect');
+    feedbackText.textContent = `✖ Wrong — Answer: ${riddle.alt[0]}`;
+    // highlight correct option
+    const correctElem = all.find(c => normalize(c.dataset.value) === correctNorm);
+    if(correctElem) correctElem.classList.add('correct');
+  }
+
+  // enable next button
+  nextBtn.disabled = false;
+}
+
+/* next question */
+function nextQuestion(){
+  if(idx < pool.length) idx++;
+  chosen = null;
+  render();
+}
+
+/* previous question: allow revisiting but do NOT change score on revisit (score tracks correct selections made)
+   For simplicity we will not allow changing previous answered selections.
+*/
+function prevQuestion(){
+  if(idx > 0) idx--;
+  chosen = null;
+  render();
+}
+
+/* show final screen */
+function showFinal(){
+  questionPage.style.display = 'none';
+  finalPage.style.display = 'block';
+  finalScore.textContent = `${score} / ${pool.length}`;
+  finalMessage.textContent = `You scored ${score} out of ${pool.length}. Great job!`;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* start game */
+startBtn.addEventListener('click', ()=>{
+  const level = levelSelect.value;
+  prepare(level);
+  startPage.style.display = 'none';
+  questionPage.style.display = 'flex';
+  finalPage.style.display = 'none';
+  render();
+});
+
+/* nav buttons */
+nextBtn.addEventListener('click', ()=>{
+  if(nextBtn.disabled) return;
+  nextQuestion();
+});
+prevBtn.addEventListener('click', ()=>{ prevQuestion(); });
+
+retryBtn.addEventListener('click', ()=>{
+  prepare(currentLevel);
+  questionPage.style.display = 'flex';
+  startPage.style.display = 'none';
+  finalPage.style.display = 'none';
+  render();
+});
+
+homeBtn.addEventListener('click', ()=>{
+  if(confirm('Return to home? Your current progress will be lost.')) {
+    questionPage.style.display = 'none';
+    finalPage.style.display = 'none';
+    startPage.style.display = 'block';
+  }
+});
+
+/* keyboard: left/right arrows for prev/next (only when next is enabled for next) */
+document.addEventListener('keydown', (e)=>{
+  if(questionPage.style.display === 'flex'){
+    if(e.key === 'ArrowRight' && !nextBtn.disabled) nextQuestion();
+    if(e.key === 'ArrowLeft' && !prevBtn.disabled) prevQuestion();
+  }
+});
+
+/* give focus styles for accessibility */
+document.addEventListener('click', ()=>{ /* no-op to allow focus */ });
+
+/* initially hide pages except start */
+questionPage.style.display = 'none';
+finalPage.style.display = 'none';
+
+</script>
+</body>
+</html>
